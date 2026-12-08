@@ -174,8 +174,11 @@ async function loadChats(context, { force = false } = {}) {
 /**
  * Drops the cached chat list so the next call refetches it.
  */
-function invalidateChats() {
-    cache = { at: 0, items: [], context: null };
+function getCachedChats(context) {
+    if (cache.context !== context || cache.items.length === 0) {
+        return null;
+    }
+    return { items: cache.items, at: cache.at };
 }
 
 /**
@@ -266,7 +269,6 @@ async function deleteChat(context, item) {
     if (item.pinned) {
         setPinned(context, item, false);
     }
-    invalidateChats();
     return true;
 }
 
@@ -333,7 +335,7 @@ function readListSettings(context) {
 
 export {
     deleteChat,
-    invalidateChats,
+    getCachedChats,
     loadChats,
     openChat,
     readListSettings,

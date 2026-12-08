@@ -81,6 +81,8 @@ popup, markdown converter and theme, so it looks and feels native.
   buttons. Search filters the loaded chats client-side with a short debounce. Ordering is
   by **last message date**, not by file mtime — the native list ranks chats by file
   modification time, which puts chats you merely opened or restored from a backup first.
+  Returning from a chat that was not modified reuses the cached list instantly; if a
+  message was sent, edited, swiped or deleted, the list is reloaded normally.
   Can be turned off in the settings to get the native list back.
 
 ## Project layout

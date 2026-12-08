@@ -11,11 +11,29 @@
 
 import { settings } from '../settings.js';
 import { openWelcomeScreen } from '../st.js';
-import { deleteChat, invalidateChats, loadChats, openChat, readListSettings, renameChat, setPinned } from './model.js';
+import { deleteChat, getCachedChats, loadChats, openChat, readListSettings, renameChat, setPinned } from './model.js';
 import { renderWelcome } from './view.js';
 
 const MODE_STORAGE_KEY = 'CharacterQOLs_WelcomeMode';
 const SEARCH_DEBOUNCE_MS = 250;
+// Returning to the home screen reuses the last list; events below mark it
+// stale when the chat actually changed. This is only a safety net for changes
+// those events cannot see (another tab, metadata-only saves).
+const SAFETY_TTL_MS = 15 * 60 * 1000;
+const ACTIVITY_EVENTS = [
+    'MESSAGE_SENT',
+    'MESSAGE_RECEIVED',
+    'MESSAGE_EDITED',
+    'MESSAGE_DELETED',
+    'MESSAGE_SWIPED',
+    'MESSAGE_SWIPE_DELETED',
+    'MESSAGE_UPDATED',
+    'CHAT_CREATED',
+    'CHAT_RENAMED',
+    'CHAT_DELETED',
+    'GROUP_CHAT_CREATED',
+    'GROUP_CHAT_DELETED',
+];
 
 /** @type {MutationObserver|null} */
 let observer = null;
@@ -25,8 +43,9 @@ let currentContext = null;
 let currentContainer = null;
 /** @type {import('./view.js').WelcomeState|null} */
 let state = null;
-let mountScheduled = false;
 let searchTimer = 0;
+let activityListenersRegistered = false;
+let chatActivity = false;
 
 /**
  * Starts watching for the welcome panel.
@@ -43,9 +62,32 @@ function setupWelcomeOverhaul(context) {
         return;
     }
 
-    observer = new MutationObserver(scheduleMount);
+    registerActivityListeners(context);
+    observer = new MutationObserver(tryMount);
     observer.observe(chat, { childList: true, subtree: true });
-    scheduleMount();
+    tryMount();
+}
+
+/**
+ * Marks the cached list stale whenever a chat is modified. Merely opening or
+ * closing a chat does not fire any of these, which is what keeps peeking instant.
+ * @param {ReturnType<import('../st.js').getContext>} context
+ */
+function registerActivityListeners(context) {
+    if (activityListenersRegistered) {
+        return;
+    }
+    activityListenersRegistered = true;
+
+    const markActivity = () => {
+        chatActivity = true;
+    };
+    for (const name of ACTIVITY_EVENTS) {
+        const event = context.eventTypes?.[name];
+        if (event) {
+            context.eventSource.on(event, markActivity);
+        }
+    }
 }
 
 /**
@@ -61,21 +103,10 @@ function teardownWelcomeOverhaul() {
 }
 
 /**
- * Coalesces bursts of DOM mutations into one check per frame.
- */
-function scheduleMount() {
-    if (mountScheduled) {
-        return;
-    }
-    mountScheduled = true;
-    requestAnimationFrame(() => {
-        mountScheduled = false;
-        tryMount();
-    });
-}
-
-/**
  * Mounts the list when the welcome panel exists and is not ours yet.
+ *
+ * This runs directly in the MutationObserver callback (no animation frame), so
+ * the native list is replaced before the browser paints it.
  */
 function tryMount() {
     if (!observer || !currentContext) {
@@ -112,10 +143,13 @@ function mount(list) {
     currentContainer = container;
 
     const listSettings = readListSettings(context);
+    const cached = getCachedChats(context);
+    const useCache = cached !== null && !chatActivity && Date.now() - cached.at < SAFETY_TTL_MS;
+
     state = {
         context,
-        items: [],
-        loading: true,
+        items: useCache ? cached.items : [],
+        loading: !useCache,
         error: null,
         mode: readMode(context),
         search: '',
@@ -128,7 +162,10 @@ function mount(list) {
     };
 
     draw();
-    void reload(false);
+
+    if (!useCache) {
+        void reload(true);
+    }
 }
 
 /**
@@ -165,13 +202,11 @@ async function reload(force) {
     draw();
 
     try {
-        if (force) {
-            invalidateChats();
-        }
         state.items = await loadChats(state.context, { force });
         if (!state) {
             return;
         }
+        chatActivity = false;
         state.loading = false;
         state.error = null;
         state.groupsInitialized = false;
@@ -268,6 +303,9 @@ const handlers = {
             }
             const renamed = await renameChat(context, item, value);
             if (renamed) {
+                // The rename emits CHAT_RENAMED, but our cached list already
+                // reflects it, so this is not a reason to refetch.
+                chatActivity = false;
                 draw();
             }
         } catch (error) {
@@ -288,6 +326,9 @@ const handlers = {
             }
             const deleted = await deleteChat(context, item);
             if (deleted) {
+                // CHAT_DELETED fires as well; the cached list is already
+                // updated, so do not turn this into a refetch.
+                chatActivity = false;
                 removeItem(state, item);
                 draw();
             }

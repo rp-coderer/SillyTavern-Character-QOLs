@@ -76,9 +76,10 @@ popup, markdown converter and theme, so it looks and feels native.
   - **Characters** — one collapsible group per character/group, ordered by their newest
     chat; groups can start collapsed (setting).
   Pinned chats sit on top in both modes, with a pin marker on the row. Every row shows the
-  character and persona avatars (persona a question mark when the chat did not lock one), name,
-  date, message count, file size and a two-line preview, plus inline pin / rename / delete
-  buttons. Search filters the loaded chats client-side with a short debounce. Ordering is
+  character and persona avatars (persona a question mark when the chat did not lock one),
+  chat name and date, a character – persona line, a two-line preview, and the pin / rename /
+  delete buttons with the message count and file size underneath them. Search filters the
+  loaded chats client-side with a short debounce. Ordering is
   by **last message date**, not by file mtime — the native list ranks chats by file
   modification time, which puts chats you merely opened or restored from a backup first.
   Returning from a chat that was not modified reuses the cached list instantly; if a

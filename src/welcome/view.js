@@ -7,7 +7,7 @@
  */
 
 import { DATE_BUCKETS, formatChatDate, formatChatDateLong, getDateBucket } from '../chat-utils.js';
-import { createPersonaAvatarElement } from '../persona.js';
+import { createPersonaAvatarElement, personaTooltip } from '../persona.js';
 
 /**
  * @typedef {object} WelcomeState
@@ -225,7 +225,7 @@ function createPinnedSection(pinned, state, handlers) {
     const list = document.createElement('div');
     list.className = 'st-cq-welcome-list';
     for (const item of pinned) {
-        list.append(createChatRow(item, state, handlers, { showName: true }));
+        list.append(createChatRow(item, state, handlers));
     }
     section.append(list);
 
@@ -255,7 +255,7 @@ function renderDateSections(body, items, state, handlers, searching) {
 
         const visible = searching ? items.length : getVisibleCount(state, key, items.length);
         for (const item of items.slice(0, visible)) {
-            list.append(createChatRow(item, state, handlers, { showName: true }));
+            list.append(createChatRow(item, state, handlers));
         }
         section.append(list);
         body.append(section);
@@ -363,7 +363,7 @@ function renderCharacterSections(body, items, state, handlers, searching) {
         list.className = 'st-cq-welcome-list';
         const visible = searching ? group.items.length : getVisibleCount(state, key, group.items.length);
         for (const item of group.items.slice(0, visible)) {
-            list.append(createChatRow(item, state, handlers, { showName: false }));
+            list.append(createChatRow(item, state, handlers));
         }
         section.append(list);
 
@@ -425,15 +425,14 @@ function createSectionTitle(title, count) {
 }
 
 /**
- * Builds one chat row: character + persona avatars, name/date, stats, preview
- * and the pin/rename/delete actions.
+ * Builds one chat row: character + persona avatars, chat name/date, character
+ * and persona names, preview, and the actions + stats column.
  * @param {import('./model.js').WelcomeChat} item
  * @param {WelcomeState} state
  * @param {WelcomeHandlers} handlers
- * @param {{ showName: boolean }} options
  * @returns {HTMLElement}
  */
-function createChatRow(item, state, handlers, { showName }) {
+function createChatRow(item, state, handlers) {
     const row = document.createElement('div');
     row.className = 'st-cq-welcome-row';
     row.tabIndex = 0;
@@ -476,11 +475,7 @@ function createChatRow(item, state, handlers, { showName }) {
 
     const name = document.createElement('span');
     name.className = 'st-cq-welcome-name';
-    if (showName) {
-        name.textContent = `${item.name} — ${item.chatName}`;
-    } else {
-        name.textContent = item.chatName;
-    }
+    name.textContent = item.chatName;
     top.append(name);
 
     const date = document.createElement('small');
@@ -491,19 +486,21 @@ function createChatRow(item, state, handlers, { showName }) {
 
     main.append(top);
 
-    const details = [];
-    if (item.messageCount > 0) {
-        details.push(item.messageCount === 1 ? '1 message' : `${item.messageCount} messages`);
-    }
-    if (item.fileSize) {
-        details.push(item.fileSize);
-    }
-    if (details.length > 0) {
-        const meta = document.createElement('div');
-        meta.className = 'st-cq-welcome-meta';
-        meta.textContent = details.join(' · ');
-        main.append(meta);
-    }
+    const identity = document.createElement('div');
+    identity.className = 'st-cq-welcome-identity';
+
+    const characterName = document.createElement('span');
+    characterName.className = 'st-cq-welcome-character-name';
+    characterName.textContent = item.name;
+    identity.append(characterName);
+
+    const personaName = document.createElement('span');
+    personaName.className = 'st-cq-welcome-persona-name';
+    personaName.textContent = ` - ${item.persona.name || '?'}`;
+    personaName.title = personaTooltip(item.persona);
+    identity.append(personaName);
+
+    main.append(identity);
 
     if (item.preview) {
         const preview = document.createElement('div');
@@ -516,11 +513,42 @@ function createChatRow(item, state, handlers, { showName }) {
 
     const actions = document.createElement('div');
     actions.className = 'st-cq-welcome-actions';
-    actions.append(
+
+    const actionButtons = document.createElement('div');
+    actionButtons.className = 'st-cq-welcome-action-buttons';
+    actionButtons.append(
         createAction('fa-thumbtack', item.pinned ? 'Unpin chat' : 'Pin chat', () => handlers.onTogglePin(item), item.pinned ? 'st-cq-welcome-action-active' : ''),
         createAction('fa-pen-to-square', 'Rename chat', () => handlers.onRename(item)),
         createAction('fa-trash', 'Delete chat', () => handlers.onDelete(item)),
     );
+    actions.append(actionButtons);
+
+    if (item.messageCount > 0 || item.fileSize) {
+        const meta = document.createElement('div');
+        meta.className = 'st-cq-welcome-meta';
+        meta.title = item.messageCount === 1 ? '1 message' : `${item.messageCount} messages`;
+
+        const count = document.createElement('span');
+        count.textContent = String(item.messageCount);
+        meta.append(count);
+
+        const icon = document.createElement('i');
+        icon.className = 'fa-solid fa-comment fa-xs';
+        meta.append(icon);
+
+        if (item.fileSize) {
+            const separator = document.createElement('span');
+            separator.textContent = '-';
+            meta.append(separator);
+
+            const size = document.createElement('span');
+            size.textContent = item.fileSize;
+            meta.append(size);
+        }
+
+        actions.append(meta);
+    }
+
     row.append(actions);
 
     const open = () => handlers.onOpen(item);

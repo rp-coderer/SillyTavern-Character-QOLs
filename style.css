@@ -802,9 +802,17 @@
     opacity: 0.7;
 }
 
-.st-cq-welcome-meta {
+/* Character and persona names, where the stats used to be. */
+.st-cq-welcome-identity {
+    overflow: hidden;
     font-size: 0.85em;
-    opacity: 0.7;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.85;
+}
+
+.st-cq-welcome-persona-name {
+    opacity: 0.75;
 }
 
 .st-cq-welcome-preview {
@@ -823,10 +831,27 @@
     font-size: 0.85em;
 }
 
+/* Action buttons on top, message count and file size below them. */
 .st-cq-welcome-actions {
     display: flex;
     flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+}
+
+.st-cq-welcome-action-buttons {
+    display: flex;
     gap: 4px;
+}
+
+.st-cq-welcome-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    font-size: 0.8em;
+    white-space: nowrap;
+    opacity: 0.7;
 }
 
 .st-cq-welcome-action {

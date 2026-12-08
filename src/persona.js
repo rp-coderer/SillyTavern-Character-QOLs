@@ -60,9 +60,9 @@ function createPersonaAvatarElement(context, persona, { className = 'st-cq-perso
     const wrapper = document.createElement('div');
     wrapper.className = className;
     wrapper.title = personaTooltip(persona);
+    wrapper.classList.add('avatar');
 
     if (persona.avatar) {
-        wrapper.classList.add('avatar');
         const image = document.createElement('img');
         image.src = context.getThumbnailUrl('persona', persona.avatar);
         image.alt = `Persona: ${persona.name}`;

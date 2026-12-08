@@ -18,7 +18,6 @@ import {
 } from '../../../../../script.js';
 import { decodeStyleTags, encodeStyleTags } from '../../../../chats.js';
 import { deleteGroupChatByName, openGroupById, openGroupChat } from '../../../../group-chats.js';
-import { user_avatar } from '../../../../personas.js';
 import { favsToHotswap } from '../../../../RossAscends-mods.js';
 import { openWelcomeScreen } from '../../../../welcome-screen.js';
 import { openWorldInfoEditor, world_names } from '../../../../world-info.js';
@@ -40,7 +39,6 @@ export {
     updateRemoteChatName,
     decodeStyleTags,
     encodeStyleTags,
-    user_avatar,
     favsToHotswap,
     openWorldInfoEditor,
     world_names,

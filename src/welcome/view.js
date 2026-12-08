@@ -458,7 +458,6 @@ function createChatRow(item, state, handlers, { showName }) {
 
     avatars.append(createPersonaAvatarElement(state.context, item.persona, {
         className: 'st-cq-welcome-persona',
-        inferredClassName: 'st-cq-welcome-persona-inferred',
         missingClassName: 'st-cq-welcome-persona-missing',
     }));
 

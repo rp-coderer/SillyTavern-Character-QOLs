@@ -224,14 +224,17 @@
     object-fit: cover;
 }
 
-/* The chat did not record its persona, so the shown one is just the default or
- * the current persona: dim it to signal that it is a guess. */
-.st-cq-chat-persona-inferred {
-    opacity: 0.55;
+/* No persona was locked in this chat: show a question mark instead of guessing
+ * with the default/current persona. */
+.st-cq-chat-persona-missing {
+    border: 1px dashed var(--SmartThemeBorderColor);
+    font-size: 1.15em;
+    font-weight: bold;
+    opacity: 0.6;
 }
 
-.st-cq-chat-persona-missing {
-    opacity: 0.5;
+.st-cq-persona-question {
+    line-height: 1;
 }
 
 /* Main column: header + sections */
@@ -762,15 +765,14 @@
     object-fit: cover;
 }
 
-.st-cq-welcome-persona-inferred {
-    opacity: 0.55;
-}
-
 .st-cq-welcome-persona-missing {
     display: flex;
     align-items: center;
     justify-content: center;
-    opacity: 0.5;
+    border: 2px dashed var(--SmartThemeBorderColor);
+    font-size: 1.15em;
+    font-weight: bold;
+    opacity: 0.6;
 }
 
 .st-cq-welcome-main {

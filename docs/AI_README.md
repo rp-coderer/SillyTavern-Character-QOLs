@@ -25,7 +25,7 @@ popup, markdown converter and theme, so it looks and feels native.
     chat highlighted; clicking a chat closes the preview and opens that chat (no renaming
     or deleting there, the chat itself is the place for that). Each row shows the user
     persona the chat was locked to (`chat_metadata.persona`); when the chat did not record
-    one, the default (or current) persona is shown dimmed to mark it as inferred.
+    one, a question mark is shown instead of guessing with the current persona.
   - **✏️ Edit** — opens the minimal editor (below); while editing it is highlighted and
     clicking it again leaves the editor (asking first when there are unsaved changes).
   - **⭐ Favorite** — toggles the favorite state through SillyTavern's character merge
@@ -76,7 +76,7 @@ popup, markdown converter and theme, so it looks and feels native.
   - **Characters** — one collapsible group per character/group, ordered by their newest
     chat; groups can start collapsed (setting).
   Pinned chats sit on top in both modes, with a pin marker on the row. Every row shows the
-  character and persona avatars (persona dimmed when the chat did not record one), name,
+  character and persona avatars (persona a question mark when the chat did not lock one), name,
   date, message count, file size and a two-line preview, plus inline pin / rename / delete
   buttons. Search filters the loaded chats client-side with a short debounce. Ordering is
   by **last message date**, not by file mtime — the native list ranks chats by file

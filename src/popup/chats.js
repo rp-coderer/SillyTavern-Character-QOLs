@@ -206,7 +206,6 @@ function createChatRow(preview, chat) {
 
     row.append(createPersonaAvatarElement(preview.context, resolveChatPersona(preview.context, chat.chat_metadata), {
         className: 'st-cq-chat-persona',
-        inferredClassName: 'st-cq-chat-persona-inferred',
         missingClassName: 'st-cq-chat-persona-missing',
     }));
 
